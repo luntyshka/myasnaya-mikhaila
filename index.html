@@ -634,21 +634,27 @@
           <p class="mt-2 text-xs text-[var(--muted)]">Выберите удобный способ передать его продавцу (ВКонтакте необязателен):</p>
           <div id="successOrderDetails" class="mt-4 whitespace-pre-line rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--ink)]"></div>
           <div class="mt-4 flex flex-col gap-2.5">
-            <button id="successSmsBtn" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]">
+            <a id="successSmsLink" href="sms:+79061565706" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]">
               <i data-lucide="message-square" class="h-4 w-4"></i>
               Отправить заказ по СМС
-            </button>
+            </a>
             <a href="tel:+79061565706" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)]">
               <i data-lucide="phone-call" class="h-4 w-4 text-[var(--accent)]"></i>
               Позвонить: +7 906 156-57-06
             </a>
-            <button id="copyOrderAgainBtn" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]">
-              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
-              Скопировать текст заказа
-            </button>
-            <a href="https://vk.ru/id84923893" target="_blank" rel="noopener noreferrer" class="mt-1 text-center text-xs font-medium text-[var(--muted)] underline hover:text-[var(--accent)]">
-              Или отправить во ВКонтакте (необязательно)
-            </a>
+            <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg)] p-3">
+              <button id="copyOrderAgainBtn" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-2.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]">
+                <i data-lucide="copy" class="h-3.5 w-3.5 text-[var(--accent)]"></i>
+                Скопировать текст заказа
+              </button>
+              <p class="mt-2 text-center text-[11px] leading-snug text-[var(--muted)]">
+                Нужно, чтобы отправить заказ во ВКонтакте: нажмите «Скопировать», затем откройте ВКонтакте ниже и вставьте текст в сообщение.
+              </p>
+              <a href="https://vk.ru/id84923893" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]">
+                <i data-lucide="message-circle" class="h-3.5 w-3.5"></i>
+                Перейти во ВКонтакте (необязательно)
+              </a>
+            </div>
           </div>
         </div>
         <button id="finishOrderBtn" type="button" class="mt-4 w-full rounded-xl border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--bg)]">
@@ -839,18 +845,6 @@
       const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '');
       const sep = isIOS ? '&' : '?';
       return `sms:+79061565706${sep}body=${encodeURIComponent(bodyText)}`;
-    }
-
-    function openSmsWithText(bodyText) {
-      copyTextFallback(bodyText);
-      const url = getSmsUrl(bodyText);
-      showToast('Открываем СМС (текст также скопирован)');
-      const a = document.createElement('a');
-      a.href = url;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
     }
 
     function renderIcons() {
@@ -1271,15 +1265,11 @@
 
       copyTextFallback(lastOrderText);
       document.getElementById('successOrderDetails').textContent = lastOrderText;
+      const cleanSms = lastOrderText.replace(/\n---\n/g, '\n');
+      const smsLink = document.getElementById('successSmsLink');
+      if (smsLink) smsLink.setAttribute('href', getSmsUrl(cleanSms));
       showCartStep('success');
       showToast('Заказ сформирован и скопирован');
-    });
-
-    document.getElementById('successSmsBtn').addEventListener('click', () => {
-      if (lastOrderText) {
-        const cleanSms = lastOrderText.replace(/\n---\n/g, '\n');
-        openSmsWithText(cleanSms);
-      }
     });
 
     document.getElementById('copyOrderAgainBtn').addEventListener('click', () => {
@@ -1314,10 +1304,9 @@
       const msg = `Перезвоните, пожалуйста («Мясная Михаила»)\nИмя: ${name}\nТелефон: ${phone}${time ? '\nУдобное время: ' + time : ''}`;
       copyTextFallback(msg);
       const res = document.getElementById('callbackResult');
-      res.innerHTML = `Запрос скопирован! <div class="mt-2 flex flex-wrap gap-2"><button type="button" id="cbSmsBtn" class="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white">Отправить СМС</button><a href="tel:+79061565706" class="inline-flex items-center gap-1 rounded-lg border border-[var(--sage)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--sage)]">Позвонить сейчас</a></div>`;
+      const cbSmsUrl = getSmsUrl(msg);
+      res.innerHTML = `Запрос скопирован! <div class="mt-2 flex flex-wrap gap-2"><a href="${cbSmsUrl}" class="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white">Отправить СМС</a><a href="tel:+79061565706" class="inline-flex items-center gap-1 rounded-lg border border-[var(--sage)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--sage)]">Позвонить сейчас</a></div>`;
       res.classList.remove('hidden');
-      const cbSmsBtn = document.getElementById('cbSmsBtn');
-      if (cbSmsBtn) cbSmsBtn.addEventListener('click', () => openSmsWithText(msg));
       showToast('Запрос на обратный звонок готов');
     });
 
@@ -1348,11 +1337,10 @@
       const text = `Заказ тушёнки\nИмя: ${name}\nКонтакт: ${phone}${message ? '\n' + message : ''}`;
       copyTextFallback(text);
 
+      const fSmsUrl = getSmsUrl(text);
       const note = document.getElementById('formNote');
-      note.innerHTML = `Заявка готова и скопирована! <div class="mt-2 flex flex-wrap gap-2"><a href="tel:+79061565706" class="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white">Позвонить</a><button type="button" id="formSmsBtn" class="inline-flex items-center gap-1 rounded-lg border border-[var(--sage)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--sage)]">Отправить СМС</button></div>`;
+      note.innerHTML = `Заявка готова и скопирована! <div class="mt-2 flex flex-wrap gap-2"><a href="tel:+79061565706" class="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white">Позвонить</a><a href="${fSmsUrl}" class="inline-flex items-center gap-1 rounded-lg border border-[var(--sage)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--sage)]">Отправить СМС</a></div>`;
       note.classList.remove('hidden');
-      const formSmsBtn = document.getElementById('formSmsBtn');
-      if (formSmsBtn) formSmsBtn.addEventListener('click', () => openSmsWithText(text));
       showToast('Заявка готова — можно позвонить или отправить СМС');
     });
 
